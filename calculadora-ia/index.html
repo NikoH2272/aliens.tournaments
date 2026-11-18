@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Calculadora IA · Free Fire</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Variables ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:       #07080b;
+  --bg-card:  #0f1116;
+  --bg-hi:    #161921;
+  --border:   #1e2229;
+  --border-hi:#2a2f3a;
+  --teal:     #00e5b0;
+  --gold:     #ffb547;
+  --red:      #f87171;
+  --text:     #e5eaf2;
+  --muted:    #8792a2;
+  --fb:       'Inter',sans-serif;
+  --fd:       'Barlow Condensed',sans-serif;
+  --rad:      6px;
+}
+
+/* ── Base ── */
+body{font-family:var(--fb);background:var(--bg);color:var(--text);min-height:100dvh;font-size:14px}
+a{color:var(--teal);text-decoration:none}
+.content{max-width:1100px;margin:0 auto;padding:24px 28px 60px}
+
+/* ── Buttons ── */
+.btn{
+  border:0;border-radius:var(--rad);padding:9px 18px;
+  font:700 .78rem var(--fb);cursor:pointer;display:inline-flex;
+  align-items:center;gap:6px;transition:filter .15s,transform .12s;
+  background:var(--teal);color:#07080b;
+}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.ghost{background:var(--bg-hi);color:var(--text);border:1px solid var(--border-hi)}
+.btn.ghost:hover{border-color:var(--teal);color:var(--teal)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid rgba(248,113,113,.3)}
+.btn.danger:hover{background:rgba(248,113,113,.08)}
+.btn.sm{padding:6px 12px;font-size:.72rem}
+
+/* ── Cards & rows ── */
+.row-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--rad);padding:16px 18px;margin-bottom:14px;
+}
+.row-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:12px;flex-wrap:wrap;
+}
+.row-head b{font:700 .9rem var(--fd);letter-spacing:.04em}
+.toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+details.row-card>summary{cursor:pointer;font:700 .9rem var(--fd);letter-spacing:.04em}
+
+/* ── Form fields ── */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field label{font:600 .7rem var(--fb);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.field input,.field select,.field textarea{
+  border:1px solid var(--border-hi);border-radius:var(--rad);
+  background:var(--bg-hi);color:var(--text);padding:8px 10px;
+  font:500 .85rem var(--fb);transition:border-color .15s;width:100%;
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--teal)}
+.field select option{background:var(--bg-card)}
+.field input[type=number]{min-width:0}
+.field input[type=file]{font-size:.75rem;padding:6px}
+
+.hint{font-size:.75rem;color:var(--muted);margin:.25rem 0}
+.roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+
+/* ── Section header ── */
+.sec-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border);
+  flex-wrap:wrap;gap:12px;
+}
+.sec-hdr h2{font:800 1.6rem/1 var(--fd);letter-spacing:.04em}
+.sec-hdr h2 span{color:var(--teal)}
+
+/* ── Tables ── */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--rad);margin-top:10px}
+.edit-table{border-collapse:collapse;width:100%;min-width:560px}
+.edit-table th{
+  padding:8px 10px;text-align:left;font:600 .7rem var(--fb);
+  text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+  background:var(--bg-hi);border-bottom:1px solid var(--border);
+}
+.edit-table td{padding:4px 6px;border-bottom:1px solid var(--border);vertical-align:middle}
+.edit-table tr:last-child td{border-bottom:0}
+.edit-table td.total{font:700 .9rem var(--fd);color:var(--gold);text-align:center}
+.edit-table input,.edit-table select{
+  width:100%;min-width:0;background:var(--bg-hi);border:1px solid var(--border);
+  border-radius:4px;color:var(--text);padding:5px 7px;font:500 .8rem var(--fb);
+}
+.edit-table input:focus,.edit-table select:focus{outline:1px solid var(--teal);border-color:var(--teal)}
+.edit-table input[type=number]{max-width:80px;text-align:center}
+.edit-table.plain td{padding:8px 10px;font-size:.83rem}
+
+/* ── Toast ── */
+.toast{
+  position:fixed;bottom:24px;right:20px;z-index:999;
+  padding:12px 18px;border-radius:var(--rad);
+  background:var(--bg-hi);border:1px solid var(--teal);
+  color:var(--text);font:600 .8rem var(--fb);
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  animation:slideIn .25s ease;max-width:340px;
+}
+.toast.err{border-color:var(--red);color:var(--red)}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+@media(max-width:860px){.content{padding:16px 16px 60px}}
+</style>
+</head>
+<body>
+
+<div class="content">
+  <div class="sec-hdr">
+    <h2>Calculadora IA <span>·</span> Free Fire</h2>
+  </div>
+
+  <!-- API Key -->
+  <div class="row-card">
+    <div class="row-head"><b>API Key Anthropic</b></div>
+    <p class="hint" style="margin-bottom:12px">La clave se guarda en este navegador.</p>
+    <div style="display:flex;gap:10px;align-items:flex-end">
+      <div class="field" style="margin:0;flex:1">
+        <label for="ai-apikey">Clave API (sk-ant-…)</label>
+        <input type="password" id="ai-apikey" placeholder="sk-ant-api03-…" autocomplete="off">
+      </div>
+      <button class="btn ghost sm" id="ai-save-key" style="margin-bottom:1px">Guardar</button>
+    </div>
+    <p class="hint" style="margin-top:10px">Modelo de lectura · <span id="ai-model-name"></span></p>
+    <p id="ai-key-status" class="hint" style="margin-top:6px"></p>
+  </div>
+
+  <!-- Grupo: equipos por casilla -->
+  <div class="row-card">
+    <div class="row-head">
+      <b>Grupo · equipos por casilla</b>
+      <div class="toolbar">
+        <button class="btn danger sm" id="ai-clear-group">Vaciar grupo</button>
+      </div>
+    </div>
+    <p class="hint" style="margin-bottom:12px">Escribe el equipo asignado a cada casilla del lobby. Deja en blanco las casillas vacías. Se guarda en este navegador.</p>
+    <div class="roster-grid" id="ai-roster"></div>
+    <div class="field" style="margin:14px 0 0;max-width:190px">
+      <label for="ai-rooms">Número de salas</label>
+      <input type="number" id="ai-rooms" min="1" max="10" step="1">
+    </div>
+  </div>
+
+  <!-- Cargar sala -->
+  <div class="row-card">
+    <div class="row-head"><b>Capturas del grupo</b></div>
+    <p class="hint">El orden de las casillas del grupo indica las casillas asignadas. Sube las 3 capturas del lobby y 1 o 2 capturas de resultados por cada sala. La IA cruza casillas y jugadores para identificar a los equipos y sumar sus kills. Puede haber menos de 12 equipos y casillas vacías.</p>
+    <p class="hint" style="margin-bottom:12px">Puntos por puesto del 1.º al 12.º — 12, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0. Cada kill suma 1 punto.</p>
+    <div class="field">
+      <label for="ai-lobby">Lobby · 3 capturas</label>
+      <input type="file" id="ai-lobby" accept="image/*" multiple>
+    </div>
+    <div id="ai-room-files"></div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:4px">
+      <button class="btn" id="ai-process">Calcular resultados →</button>
+      <span id="ai-status" class="hint" role="status"></span>
+    </div>
+  </div>
+
+  <details id="ai-lobby-review" class="row-card"><summary>Casillas y jugadores del lobby</summary></details>
+
+  <!-- Resultado + match -->
+  <div class="row-card" id="ai-result-card" hidden>
+    <p id="ai-analysis-summary" class="hint" role="status"></p>
+    <details id="ai-room-review" style="margin:8px 0 14px"></details>
+    <div class="field"><label for="ai-apply-mode">Al aplicar el cálculo</label><select id="ai-apply-mode"><option value="replace">Reemplazar los resultados del grupo con todas las salas cargadas</option><option value="add">Sumar a los resultados actuales del grupo</option></select></div>
+    <div class="row-head">
+      <b>Resultado — empareja equipos</b>
+      <div class="toolbar">
+        <button class="btn ghost sm" id="ai-copy-json">Copiar JSON</button>
+        <button class="btn sm" id="ai-apply">Aplicar resultados →</button>
+      </div>
+    </div>
+    <p class="hint" style="margin-bottom:10px">
+      Columna <b>Equipo real</b>: selecciona el equipo del grupo que corresponde a cada fila extraída.
+      Los equipos sin emparejar se omiten. Revisa los puntajes y pulsa "Aplicar resultados" para pasarlos a la tabla del grupo.
+      Los puntos de posición se calculan automáticamente a partir del puesto de cada sala. X indica equipo ausente o puesto sin identificar y suma 0 puntos de posición.
+    </p>
+    <div class="table-wrap">
+      <table class="edit-table">
+        <thead><tr><th>Nombre captura</th><th>Equipo real (grupo)</th><th>Kills</th><th>PP</th><th>Penalty</th><th>Total</th></tr></thead>
+        <tbody id="ai-preview-body"></tbody>
+      </table>
+    </div>
+    <details style="margin-top:12px">
+      <summary class="hint" style="cursor:pointer">Ver JSON crudo</summary>
+      <pre id="ai-json-out" style="margin-top:8px;padding:10px;background:var(--bg-hi);border-radius:var(--rad);font-size:.72rem;overflow:auto;max-height:260px;white-space:pre-wrap"></pre>
+    </details>
+  </div>
+
+  <!-- Tabla del grupo -->
+  <div class="row-card">
+    <div class="row-head">
+      <b>Tabla del grupo</b>
+      <div class="toolbar">
+        <button class="btn ghost sm" id="ai-copy-standings">Copiar tabla JSON</button>
+        <button class="btn danger sm" id="ai-reset-points">Reiniciar puntos</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="edit-table plain">
+        <thead><tr><th>#</th><th>Equipo</th><th>Kills</th><th>PP</th><th>Penalty</th><th>Total</th></tr></thead>
+        <tbody id="ai-standings-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="core.js"></script>
+<script src="calculator.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
