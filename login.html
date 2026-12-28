@@ -84,8 +84,8 @@ body{font-family:var(--fb);background:var(--bg);color:var(--text);min-height:100
 </div>
 
 <script src="base/supabase.min.js"></script>
-<script src="base/config.js"></script>
-<script src="base/common.js?v=20261110-5"></script>
+<script src="base/config.js?v=20261228-proyectn"></script>
+<script src="base/common.js?v=20261228-proyectn"></script>
 <script>
 (async () => {
   const { sb, must } = PYROCORE;
@@ -95,7 +95,7 @@ body{font-family:var(--fb);background:var(--bg);color:var(--text);min-height:100
   const showErr = (msg) => { errEl.textContent = msg; errEl.style.display = "block"; };
 
   if (!sb) {
-    showErr("Falta configurar Supabase en base/config.js.");
+    showErr("Falta configurar Supabase en base/config.js?v=20261228-proyectn.");
     document.getElementById("login-btn").disabled = true;
     return;
   }
